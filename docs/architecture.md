@@ -254,7 +254,8 @@ The controller loads records when the main scene starts.
 It saves records after each completed run.
 
 The store uses versioned JSON at `user://dungeonwright_run_history.json`.
-Version one stores outcome, seed, floor, coins, time, and combat counters.
+Version one stores outcome, seed, floor, coins, time, combat counters, and an optional challenge code.
+The menu history line shows the challenge code when it is not empty.
 A missing file starts with an empty history.
 Malformed records are skipped during loading.
 An unknown storage version leaves the current records unchanged.

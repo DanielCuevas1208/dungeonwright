@@ -66,6 +66,47 @@ func test_format_records_shows_newest_first() -> void:
 	assert_true(formatted.begins_with("1. WON | 000002 | F3/3 | 6c | 1:10 | dmg 12 blk 3 bomb 1"))
 	assert_true(formatted.contains("2. LOST | 000001 | F1/3 | 0c | 0:09 | dmg 0 blk 0 bomb 0"))
 
+func test_add_result_stores_challenge_code() -> void:
+	var history := RunHistory.new()
+	history.add_result(false, "002N9C", 1, 3, 0, 9.0, null, "DW1-002N9C-I")
+
+	var record: Dictionary = history.records()[0]
+	assert_eq(record["challenge_code"], "DW1-002N9C-I")
+	assert_eq(record["seed"], "002N9C")
+
+func test_format_records_prefers_challenge_code_over_seed() -> void:
+	var history := RunHistory.new()
+	history.add_result(true, "002N9C", 3, 3, 4, 40.0, null, "DW1-002N9C-I")
+
+	var formatted := history.format_records()
+	assert_true(formatted.contains("WON | DW1-002N9C-I |"))
+	assert_false(formatted.contains("WON | 002N9C |"))
+
+func test_legacy_records_load_without_challenge_code() -> void:
+	_remove_file(TEST_PATH)
+	var legacy_record := {
+		"won": true,
+		"seed": "000123",
+		"floor_reached": 3,
+		"floor_count": 3,
+		"coins": 4,
+		"time": 70.0,
+		"damage_dealt": 0,
+		"damage_blocked": 0,
+		"bombs_thrown": 0,
+	}
+	var file := FileAccess.open(TEST_PATH, FileAccess.WRITE)
+	file.store_string(JSON.stringify({
+		"version": RunHistory.STORAGE_VERSION,
+		"records": [legacy_record],
+	}))
+	file.close()
+	var history := RunHistory.new()
+
+	assert_true(history.load_from_disk(TEST_PATH))
+	assert_eq(history.records()[0]["challenge_code"], "")
+	assert_eq(history.records()[0]["seed"], "000123")
+
 func test_save_and_load_round_trip_preserves_records() -> void:
 	_remove_file(TEST_PATH)
 	var history := RunHistory.new()
