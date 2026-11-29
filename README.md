@@ -62,8 +62,16 @@ Each blessing lasts for the current floor.
 - Persistent run history that survives game launches.
 - Shareable challenge codes with four fixed rule sets.
 - Readable Bonewalker melee attacks with deterministic timing.
+- Challenge codes in saved run history and the main-menu history view.
 
-## This release: Readable enemy attacks
+## This release: Challenge run records
+
+Challenge runs now save the canonical code with each completed record.
+The main-menu history view shows that code instead of the bare seed.
+Older history files still load when no challenge code is stored.
+Clearing history still needs confirmation and removes every record type.
+
+## Previous release: Readable enemy attacks
 
 Bonewalkers show an amber ring before a melee hit.
 The ring grows during a 0.45 second windup.
@@ -144,7 +152,7 @@ The project separates pure generation logic from the live scene.
 - `scripts/audio`: Procedural waveform synthesis, sound bank cues, and looping biome music themes.
 - `scripts/core`: Deterministic multi-floor rules and runtime state tracking.
 - `RunStats` keeps run counters separate from the live scene.
-- `RunHistory` snapshots completed runs and persists them for the result and main-menu overlays.
+- `RunHistory` snapshots completed runs and persists challenge codes for the result and main-menu overlays.
 - `ShrineOffer` keeps shrine costs and effects in pure data.
 - `scripts/ui`: In-game HUD, pause menu, history view, biome gallery, and showcase overlay.
 - `scripts/world`: Procedural pixel art, map rendering, and shrine actors.
@@ -208,12 +216,12 @@ The script installs GUT, imports the project, and runs the suite.
 Tests run headless, so no window opens.
 
 Test status:
-- 282 tests pass across 32 test scripts with 6,820 assertions.
+- 286 tests pass across 32 test scripts with 6,830 assertions.
 - 0 failing tests and 0 deprecation warnings in the GUT suite.
 - Result screens show damage dealt, damage blocked, and bombs thrown.
 - Persistence tests cover round trips, invalid data, retention, and clearing.
 - Headless smoke test passes with seed 12345.
-- Menu history tests cover missing, corrupt, valid, and confirmed-clear records.
+- Menu history tests cover missing, corrupt, valid, challenge, and confirmed-clear records.
 - Challenge tests cover code round trips, fixed rules, menu previews, and solvable floors.
 - Telegraph tests cover phase timing, damage windows, range cancellation, and showcase evidence.
 - GitHub Actions CI workflow validates pushes and pull requests.
@@ -239,9 +247,9 @@ Recorded GUT suite summary:
 Totals
 ------
 Scripts              32
-Tests               282
-Passing Tests       282
-Asserts            6820
+Tests               286
+Passing Tests       286
+Asserts            6830
 Time              <duration>
 
 ---- All tests passed! ----
@@ -260,7 +268,7 @@ Main-menu history:
 ```
 Run history
 Completed runs stay on this computer.
-1. WON | 0000ZJ | F3/3 | 4c | 0:10 | dmg 42 blk 8 bomb 1
+1. WON | DW1-002N9C-I | F3/3 | 4c | 0:10 | dmg 42 blk 8 bomb 1
 ```
 
 Challenge preview:

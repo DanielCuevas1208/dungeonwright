@@ -51,6 +51,18 @@ func test_corrupt_history_opens_as_empty_without_starting_or_changing_a_run() ->
 	assert_eq(main.run.seed_value, seed_before)
 	assert_eq(main.floor_index, floor_before)
 
+func test_saved_challenge_history_is_visible_in_main_menu() -> void:
+	var history := RunHistory.new()
+	history.add_result(true, "002N9C", 3, 3, 4, 70.0, null, "DW1-002N9C-I")
+	assert_true(history.save_to_disk(VALID_PATH))
+	var main: Main = await _add_main(VALID_PATH)
+
+	main.menu_overlay.show_menu(false, main.run_history)
+	main.menu_overlay._history_button.pressed.emit()
+
+	assert_true(main.menu_overlay._history_label.text.contains("DW1-002N9C-I"))
+	assert_true(main.menu_overlay._history_label.text.contains("WON"))
+
 func test_saved_history_is_visible_before_new_run_and_clear_still_requires_confirmation() -> void:
 	var history := RunHistory.new()
 	history.add_result(true, "000123", 3, 3, 4, 70.0)

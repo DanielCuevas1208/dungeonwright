@@ -17,7 +17,8 @@ func add_result(
 	p_floor_count: int,
 	p_coins: int,
 	p_time: float,
-	p_stats: RunStats = null
+	p_stats: RunStats = null,
+	p_challenge_code: String = ""
 ) -> void:
 	var record := {
 		"won": p_won,
@@ -29,6 +30,7 @@ func add_result(
 		"damage_dealt": 0,
 		"damage_blocked": 0,
 		"bombs_thrown": 0,
+		"challenge_code": p_challenge_code.strip_edges(),
 	}
 	if p_stats != null:
 		record.merge(p_stats.snapshot(), true)
@@ -136,10 +138,12 @@ func _format_record(p_record: Dictionary, p_number: int) -> String:
 	var time := maxf(0.0, float(p_record.get("time", 0.0)))
 	var minutes := int(time) / 60
 	var seconds := int(time) % 60
+	var challenge_code := str(p_record.get("challenge_code", ""))
+	var identity := challenge_code if not challenge_code.is_empty() else str(p_record.get("seed", "------"))
 	return "%d. %s | %s | F%d/%d | %dc | %d:%02d | dmg %d blk %d bomb %d" % [
 		p_number,
 		outcome,
-		p_record.get("seed", "------"),
+		identity,
 		p_record.get("floor_reached", 0),
 		p_record.get("floor_count", 0),
 		p_record.get("coins", 0),
@@ -166,6 +170,10 @@ func _normalize_record(p_record: Dictionary) -> Dictionary:
 		return {}
 	if damage_dealt < 0 or damage_blocked < 0 or bombs_thrown < 0:
 		return {}
+	var challenge_code := ""
+	var challenge_value: Variant = p_record.get("challenge_code", "")
+	if typeof(challenge_value) == TYPE_STRING:
+		challenge_code = challenge_value.strip_edges()
 	return {
 		"won": won_value,
 		"seed": seed_value,
@@ -176,6 +184,7 @@ func _normalize_record(p_record: Dictionary) -> Dictionary:
 		"damage_dealt": damage_dealt,
 		"damage_blocked": damage_blocked,
 		"bombs_thrown": bombs_thrown,
+		"challenge_code": challenge_code,
 	}
 
 func _non_negative_int(p_value: Variant) -> int:

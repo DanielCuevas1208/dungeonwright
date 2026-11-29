@@ -2,6 +2,12 @@
 
 This roadmap tracks shipped work and the next release slice.
 
+## 0.19.0 - Challenge run records
+
+- Saved challenge codes appear in persistent run history entries.
+- The main-menu history view shows the canonical code instead of the bare seed.
+- Older history files load with an empty challenge code.
+
 ## 0.18.0 - Readable enemy telegraphs
 
 - Added a fixed Bonewalker melee cycle with windup, attack, and recovery phases.
@@ -174,7 +180,7 @@ Evidence: `tests/unit/test_enemy_attack_pattern.gd`, `tests/integration/test_ene
 
 ### challenge-history
 
-Status: planned.
+Status: complete.
 
 User-visible outcome: Players can identify challenge runs after they finish.
 
@@ -187,6 +193,8 @@ Acceptance criteria:
 - Clearing history removes challenge records with the existing confirmation.
 
 Verification: `godot --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests -ginclude_subdirs -gexit`
+
+Evidence: `tests/unit/test_run_history.gd` and `tests/integration/test_menu_history.gd` pass in the full GUT suite.
 
 ### telegraph-variety
 

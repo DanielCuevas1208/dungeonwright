@@ -4,6 +4,15 @@ All notable changes to this project are listed here.
 The format follows Keep a Changelog.
 This project uses semantic versioning.
 
+## [0.19.0] - 2026-11-29
+
+Added
+
+- Challenge codes in saved run history records.
+- Main-menu history lines that show the canonical challenge code.
+- Backward-compatible loading for history files without a challenge code.
+- Unit and integration coverage for challenge record formatting and menu display.
+
 ## [0.18.0] - 2026-11-14
 
 Added

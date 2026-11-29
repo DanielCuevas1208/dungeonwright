@@ -573,7 +573,8 @@ func _show_result(p_won: bool) -> void:
 		run_rules.floor_count,
 		player.coins,
 		elapsed_time,
-		run_stats
+		run_stats,
+		RunState.challenge_code
 	)
 	run_history.save_to_disk(history_path)
 	result_overlay.show_result(
