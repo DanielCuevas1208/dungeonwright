@@ -15,10 +15,13 @@ var _description_label: Label = null
 var _stats_label: Label = null
 var _status_label: Label = null
 var _telegraph_ring: Line2D = null
+var _telegraph_beam: Line2D = null
 var _telegraph_phase_label: Label = null
+var _archer_phase_label: Label = null
 var _close_button: Button = null
 var _play_button: Button = null
-var _telegraph_pattern := EnemyAttackPattern.new()
+var _telegraph_pattern := EnemyAttackPattern.create(EnemyAttackPattern.MELEE_SLAM)
+var _archer_pattern := EnemyAttackPattern.create(EnemyAttackPattern.RANGED_BOLT)
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -59,7 +62,10 @@ func _process(p_delta: float) -> void:
 		return
 	if not _telegraph_pattern.is_active():
 		_telegraph_pattern.start()
+	if not _archer_pattern.is_active():
+		_archer_pattern.start()
 	_telegraph_pattern.advance(p_delta)
+	_archer_pattern.advance(p_delta)
 	_update_telegraph_demo()
 
 func _unhandled_input(p_event: InputEvent) -> void:
@@ -199,6 +205,26 @@ func _build() -> void:
 	combat_row.add_child(_telegraph_phase_label)
 	info.add_child(combat_row)
 
+	var archer_row := HBoxContainer.new()
+	archer_row.add_theme_constant_override('separation', 10)
+	var archer_preview := Control.new()
+	archer_preview.custom_minimum_size = Vector2(70, 70)
+	var archer_icon := TextureRect.new()
+	archer_icon.texture = TileArt.entity_texture(&'archer')
+	archer_icon.position = Vector2(14, 27)
+	archer_icon.size = Vector2(16, 16)
+	archer_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	archer_preview.add_child(archer_icon)
+	_telegraph_beam = Line2D.new()
+	_telegraph_beam.width = 2.5
+	archer_preview.add_child(_telegraph_beam)
+	archer_row.add_child(archer_preview)
+	_archer_phase_label = Label.new()
+	_archer_phase_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_archer_phase_label.add_theme_font_size_override('font_size', 13)
+	archer_row.add_child(_archer_phase_label)
+	info.add_child(archer_row)
+
 	var filler := Control.new()
 	filler.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	info.add_child(filler)
@@ -214,7 +240,8 @@ func _build() -> void:
 	info.add_child(note)
 
 func _render() -> void:
-	_telegraph_pattern = EnemyAttackPattern.new()
+	_telegraph_pattern = EnemyAttackPattern.create(EnemyAttackPattern.MELEE_SLAM)
+	_archer_pattern = EnemyAttackPattern.create(EnemyAttackPattern.RANGED_BOLT)
 	var config := featured_config()
 	var result := featured_result()
 	_map_preview.texture = ImageTexture.create_from_image(
@@ -235,10 +262,14 @@ func _render() -> void:
 	_status_label.text = 'Exit reachable: yes'
 	_update_telegraph_demo()
 
-## Shows the same timing cycle used by the Bonewalker in a capture-ready card.
+## Shows the same timing cycles used by Bonewalkers and Bone Archers.
 func _update_telegraph_demo() -> void:
 	if _telegraph_ring == null or _telegraph_phase_label == null:
 		return
+	_update_melee_telegraph_demo()
+	_update_archer_telegraph_demo()
+
+func _update_melee_telegraph_demo() -> void:
 	match _telegraph_pattern.phase:
 		EnemyAttackPattern.Phase.WINDUP:
 			_telegraph_ring.visible = true
@@ -265,6 +296,36 @@ func _update_telegraph_demo() -> void:
 			_telegraph_ring.visible = false
 			_telegraph_phase_label.text = 'Ready\nThe cycle repeats.'
 			_telegraph_phase_label.add_theme_color_override('font_color', Color('#92a4b5'))
+
+func _update_archer_telegraph_demo() -> void:
+	if _telegraph_beam == null or _archer_phase_label == null:
+		return
+	var aim := Vector2(46, 0)
+	var length := 14.0 + _archer_pattern.progress() * 24.0
+	_telegraph_beam.points = PackedVector2Array([Vector2(30, 35), Vector2(30, 35) + aim.normalized() * length])
+	match _archer_pattern.phase:
+		EnemyAttackPattern.Phase.WINDUP:
+			_telegraph_beam.visible = true
+			_telegraph_beam.default_color = Color('#5ec8ff')
+			_telegraph_beam.modulate.a = 0.8
+			_archer_phase_label.text = 'Bone Archer\nBreak line of sight before the beam flashes.'
+			_archer_phase_label.add_theme_color_override('font_color', Color('#8ad4ff'))
+		EnemyAttackPattern.Phase.ATTACK:
+			_telegraph_beam.visible = true
+			_telegraph_beam.default_color = Color('#f0f7ff')
+			_telegraph_beam.modulate.a = 1.0
+			_archer_phase_label.text = 'Bolt release\nDodge or hide behind a wall.'
+			_archer_phase_label.add_theme_color_override('font_color', Color('#d8ecff'))
+		EnemyAttackPattern.Phase.RECOVERY:
+			_telegraph_beam.visible = true
+			_telegraph_beam.default_color = Color('#4f8fb8')
+			_telegraph_beam.modulate.a = 0.35
+			_archer_phase_label.text = 'Recovery\nAdvance while the archer reloads.'
+			_archer_phase_label.add_theme_color_override('font_color', Color('#9fbcd0'))
+		EnemyAttackPattern.Phase.READY:
+			_telegraph_beam.visible = false
+			_archer_phase_label.text = 'Ready\nThe archer lines up the next shot.'
+			_archer_phase_label.add_theme_color_override('font_color', Color('#92a4b5'))
 
 func _play_featured_seed() -> void:
 	play_requested.emit(featured_seed_text())

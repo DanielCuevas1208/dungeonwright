@@ -52,3 +52,20 @@ func test_pattern_cannot_restart_before_recovery() -> void:
 	var pattern := EnemyAttackPattern.new()
 	pattern.start()
 	assert_false(pattern.start())
+
+func test_ranged_bolt_has_a_longer_windup_profile() -> void:
+	var pattern := EnemyAttackPattern.create(EnemyAttackPattern.RANGED_BOLT)
+	assert_eq(pattern.pattern_id, EnemyAttackPattern.RANGED_BOLT)
+	assert_true(pattern.start())
+	assert_eq(pattern.windup_duration, EnemyAttackPattern.RANGED_WINDUP_DURATION)
+	var entered_attack := pattern.advance(EnemyAttackPattern.RANGED_WINDUP_DURATION)
+	assert_eq(entered_attack, [EnemyAttackPattern.Phase.ATTACK])
+
+func test_ranged_bolt_uses_distinct_recovery_timing() -> void:
+	var pattern := EnemyAttackPattern.create(EnemyAttackPattern.RANGED_BOLT)
+	pattern.start()
+	pattern.advance(EnemyAttackPattern.RANGED_WINDUP_DURATION)
+	pattern.advance(EnemyAttackPattern.RANGED_ATTACK_DURATION)
+	assert_eq(pattern.phase, EnemyAttackPattern.Phase.RECOVERY)
+	var entered_ready := pattern.advance(EnemyAttackPattern.RANGED_RECOVERY_DURATION)
+	assert_eq(entered_ready, [EnemyAttackPattern.Phase.READY])

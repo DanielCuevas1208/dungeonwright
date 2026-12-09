@@ -63,8 +63,18 @@ Each blessing lasts for the current floor.
 - Shareable challenge codes with four fixed rule sets.
 - Readable Bonewalker melee attacks with deterministic timing.
 - Challenge codes in saved run history and the main-menu history view.
+- Readable Bone Archer bolts with a growing cyan aim beam.
 
-## This release: Challenge run records
+## This release: Ranged enemy telegraphs
+
+Bone Archers draw a cyan beam toward the hero during windup.
+The beam grows for 0.55 seconds before the bolt releases.
+The release window lasts 0.08 seconds.
+Recovery lasts 0.35 seconds before the next shot.
+Hide behind a wall or break line of sight to cancel the bolt.
+The showcase includes a capture-ready card for the ranged cycle.
+
+## Previous release: Challenge run records
 
 Challenge runs now save the canonical code with each completed record.
 The main-menu history view shows that code instead of the bare seed.
@@ -279,12 +289,16 @@ Iron Descent — Three floors with no healing between floors.
 Seed 002N9C | Generator 1
 ```
 
-Enemy telegraph:
+Enemy telegraphs:
 
 ```
 Bonewalker
 Windup 0.45s | Attack 0.12s | Recovery 0.28s
 Move before the ring flashes.
+
+Bone Archer
+Windup 0.55s | Release 0.08s | Recovery 0.35s
+Break line of sight before the beam flashes.
 ```
 
 Shrine prompt:
@@ -307,12 +321,20 @@ Run history stores no dates, screenshots, or personal information.
 Shrine buffs expire on floor descent and are not saved.
 Challenge codes support four fixed modifiers.
 Challenge codes use generator version one.
-Only Bonewalkers use the new telegraph pattern.
+Bonewalkers and Bone Archers use telegraphed attack cycles.
+The Warden still fires volleys without a telegraph.
 Other enemy timings remain unchanged.
 
 ## Roadmap
 
 Done in this release:
+- Readable Bone Archer bolts with windup, release, and recovery phases.
+- Cyan aim beams that identify shot direction before spawn.
+- Line-of-sight cancellation when the hero hides during windup.
+- A showcase card that demonstrates the ranged telegraph timing.
+- Unit and integration tests for ranged timing and shot cancellation.
+
+Done in earlier slices:
 - Interactive room shrines with deterministic Might and Ward offers.
 - Single-floor buffs that consume three shards.
 - Shrine prompts, procedural art, activation audio, and HUD buff state.
@@ -349,8 +371,8 @@ Done in earlier releases:
 - Multi-floor descent with difficulty scaling.
 
 Next up:
-- Challenge codes in saved run history.
-- A second telegraphed enemy attack pattern.
+- Warden bolt volley telegraphs with visible fan aim lines.
+- Copy challenge codes from main-menu history rows.
 
 Read the full release plan in [docs/roadmap.md](docs/roadmap.md).
 

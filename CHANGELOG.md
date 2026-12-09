@@ -4,6 +4,16 @@ All notable changes to this project are listed here.
 The format follows Keep a Changelog.
 This project uses semantic versioning.
 
+## [0.20.0] - 2026-12-07
+
+Added
+
+- A readable Bone Archer bolt cycle with windup, release, and recovery phases.
+- A cyan aim beam that grows toward the hero before the bolt spawns.
+- Line-of-sight cancellation when the hero hides during windup.
+- A capture-ready showcase card for the ranged telegraph timing.
+- Unit and integration tests for ranged phase timing and shot cancellation.
+
 ## [0.19.0] - 2026-11-29
 
 Added

@@ -61,3 +61,52 @@ func test_leaving_range_during_windup_cancels_damage() -> void:
 	main.player.grid_pos = Vector2i(8, 6)
 	monster._physics_process(EnemyAttackPattern.WINDUP_DURATION)
 	assert_eq(hits.size(), 0)
+
+func _archer(p_at: Vector2i) -> MonsterActor:
+	var monster := MonsterActor.new()
+	main.add_child(monster)
+	var view := DungeonView.new()
+	view.map = _open_map()
+	autofree(view)
+	main.player.grid_pos = Vector2i(8, 3)
+	monster.setup(MonsterSpecs.archer(), p_at, view, {}, main.player)
+	autofree(monster)
+	return monster
+
+func test_archer_windup_does_not_fire_early() -> void:
+	var monster := _archer(Vector2i(2, 3))
+	var shots: Array = []
+	monster.ranged_fired.connect(func(p_monster, p_direction): shots.append(p_direction))
+	monster._physics_process(0.016)
+	assert_eq(monster.attack_phase, EnemyAttackPattern.Phase.WINDUP)
+	assert_true(monster._telegraph_beam.visible)
+	assert_eq(shots.size(), 0)
+
+func test_archer_fires_once_at_attack_boundary() -> void:
+	var monster := _archer(Vector2i(2, 3))
+	var shots: Array = []
+	var phases: Array[int] = []
+	monster.ranged_fired.connect(func(p_monster, p_direction): shots.append(p_direction))
+	monster.attack_phase_changed.connect(func(p_phase: int): phases.append(p_phase))
+	monster._physics_process(0.016)
+	monster._physics_process(EnemyAttackPattern.RANGED_WINDUP_DURATION)
+	assert_eq(shots.size(), 1)
+	assert_eq(shots[0], Vector2i.RIGHT)
+	assert_eq(phases, [EnemyAttackPattern.Phase.WINDUP, EnemyAttackPattern.Phase.ATTACK])
+
+func test_losing_line_of_sight_during_windup_cancels_the_bolt() -> void:
+	var map := _open_map()
+	var monster := MonsterActor.new()
+	main.add_child(monster)
+	var view := DungeonView.new()
+	view.map = map
+	autofree(view)
+	main.player.grid_pos = Vector2i(8, 3)
+	monster.setup(MonsterSpecs.archer(), Vector2i(2, 3), view, {}, main.player)
+	autofree(monster)
+	var shots: Array = []
+	monster.ranged_fired.connect(func(p_monster, p_direction): shots.append(p_direction))
+	monster._physics_process(0.016)
+	map.set_tile(5, 3, DungeonMap.Tile.WALL)
+	monster._physics_process(EnemyAttackPattern.RANGED_WINDUP_DURATION)
+	assert_eq(shots.size(), 0)
