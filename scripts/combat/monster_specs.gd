@@ -75,6 +75,7 @@ static func golem() -> MonsterSpec:
 ## It holds its ground and shoots while it has line of sight.
 static func archer() -> MonsterSpec:
 	var spec := _base(&"archer", "Bone Archer", MonsterSpec.AI.archer, "archer", 10.0)
+	spec.attack_pattern_id = EnemyAttackPattern.RANGED_BOLT
 	spec.stats = CombatStats.make({
 		"max_health": 24, "health": 24, "damage": 7,
 		"speed": 2.2, "attack_range": 7.0, "attack_cooldown": 1.6,

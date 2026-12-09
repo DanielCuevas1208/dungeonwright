@@ -110,14 +110,15 @@ Coins drop often, shards sometimes, potions rarely, bombs, emblems, and aegis cr
 
 ### Enemy telegraphs
 
-`EnemyAttackPattern` owns the Bonewalker's fixed melee cycle.
-The cycle has windup, attack, and recovery phases.
-`MonsterActor` applies damage only when the attack phase starts.
-It checks the hero's current range at that moment.
-Moving away during windup cancels the hit.
-The actor draws an amber ring during windup.
-The ring turns red at the damage boundary.
-The showcase overlay runs the same pattern for capture evidence.
+`EnemyAttackPattern` owns fixed windup, attack, and recovery cycles.
+Bonewalkers use the `melee_slam` profile.
+Bone Archers use the longer `ranged_bolt` profile.
+`MonsterActor` applies melee damage or fires a bolt only when the attack phase starts.
+It checks range and line of sight at that moment.
+Moving away or breaking sight during windup cancels the hit.
+Melee actors draw an amber ring that flashes red at impact.
+Ranged actors draw a cyan aim beam toward the hero.
+The showcase overlay runs both patterns for capture evidence.
 
 ## Ranged combat
 

@@ -32,6 +32,13 @@ func test_scaled_bonewalker_keeps_its_attack_pattern() -> void:
 	var scaled := MonsterSpecs.skeleton().scaled(1.5)
 	assert_eq(scaled.attack_pattern_id, EnemyAttackPattern.MELEE_SLAM)
 
+func test_archer_uses_the_ranged_bolt_pattern() -> void:
+	assert_eq(MonsterSpecs.archer().attack_pattern_id, EnemyAttackPattern.RANGED_BOLT)
+
+func test_scaled_archer_keeps_its_attack_pattern() -> void:
+	var scaled := MonsterSpecs.archer().scaled(1.5)
+	assert_eq(scaled.attack_pattern_id, EnemyAttackPattern.RANGED_BOLT)
+
 func test_scaled_keeps_speed_and_cooldown() -> void:
 	var spec := MonsterSpecs.crawler()
 	var scaled := spec.scaled(2.0)

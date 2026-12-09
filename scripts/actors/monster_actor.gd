@@ -37,6 +37,7 @@ var _sprite: Sprite2D = null
 var _hp_bg: ColorRect = null
 var _hp_fill: ColorRect = null
 var _telegraph_ring: Line2D = null
+var _telegraph_beam: Line2D = null
 var _is_dead := false
 var _enraged := false
 var _attack_pattern: EnemyAttackPattern = null
@@ -64,9 +65,12 @@ func setup(
 	target = p_target
 	position = view.tile_to_world(grid_pos)
 	_build_sprite()
-	if spec.attack_pattern_id == EnemyAttackPattern.MELEE_SLAM:
-		_attack_pattern = EnemyAttackPattern.new()
-		_build_telegraph_ring()
+	if spec.attack_pattern_id != &"":
+		_attack_pattern = EnemyAttackPattern.create(spec.attack_pattern_id)
+		if spec.attack_pattern_id == EnemyAttackPattern.MELEE_SLAM:
+			_build_telegraph_ring()
+		elif spec.attack_pattern_id == EnemyAttackPattern.RANGED_BOLT:
+			_build_telegraph_beam()
 	_build_hp_bar()
 	hp_changed.emit(stats.health, stats.max_health)
 
@@ -178,10 +182,7 @@ func _advance_attack_pattern(p_delta: float) -> void:
 	for phase in entered:
 		_set_attack_phase(phase)
 		if phase == EnemyAttackPattern.Phase.ATTACK:
-			var distance_sq := Vector2(grid_pos).distance_squared_to(Vector2(target.grid_pos))
-			if Combat.within_attack_range(distance_sq, stats.attack_range):
-				attack_player.emit(stats.damage)
-				_lunge()
+			_apply_attack_pattern_impact()
 	_update_telegraph_visual()
 
 ## Changes the visible phase and keeps the phase available to tests and tools.
@@ -198,6 +199,10 @@ func _try_ranged_attack() -> void:
 	if _attack_timer > 0.0:
 		return
 	_attack_timer = _cooldown()
+	if _attack_pattern != null:
+		if _attack_pattern.start():
+			_set_attack_phase(_attack_pattern.phase)
+		return
 	ranged_fired.emit(self, Combat.direction_toward(grid_pos, target.grid_pos))
 	_lunge()
 
@@ -263,6 +268,25 @@ func _build_sprite() -> void:
 		_sprite.position.y = -3.0
 	add_child(_sprite)
 
+## Applies melee damage or fires a bolt when the attack phase begins.
+func _apply_attack_pattern_impact() -> void:
+	if target == null or _attack_pattern == null:
+		return
+	var distance_sq := Vector2(grid_pos).distance_squared_to(Vector2(target.grid_pos))
+	match _attack_pattern.pattern_id:
+		EnemyAttackPattern.RANGED_BOLT:
+			var can_see := Combat.has_line_of_sight(view.map, grid_pos, target.grid_pos)
+			if (
+				can_see
+				and Combat.within_attack_range(distance_sq, stats.attack_range)
+			):
+				ranged_fired.emit(self, Combat.direction_toward(grid_pos, target.grid_pos))
+				_lunge()
+		_:
+			if Combat.within_attack_range(distance_sq, stats.attack_range):
+				attack_player.emit(stats.damage)
+				_lunge()
+
 func _build_telegraph_ring() -> void:
 	_telegraph_ring = Line2D.new()
 	_telegraph_ring.name = "AttackTelegraph"
@@ -275,8 +299,24 @@ func _build_telegraph_ring() -> void:
 	_telegraph_ring.visible = false
 	add_child(_telegraph_ring)
 
-## The ring grows during windup, flashes at impact, and fades in recovery.
+func _build_telegraph_beam() -> void:
+	_telegraph_beam = Line2D.new()
+	_telegraph_beam.name = "BoltTelegraph"
+	_telegraph_beam.width = 3.0
+	_telegraph_beam.default_color = Color("#5ec8ff")
+	_telegraph_beam.visible = false
+	add_child(_telegraph_beam)
+
+## The ring or aim beam shows windup, flashes at impact, and fades in recovery.
 func _update_telegraph_visual() -> void:
+	if _attack_pattern == null:
+		return
+	if _attack_pattern.pattern_id == EnemyAttackPattern.RANGED_BOLT:
+		_update_telegraph_beam()
+	else:
+		_update_telegraph_ring()
+
+func _update_telegraph_ring() -> void:
 	if _telegraph_ring == null or _attack_pattern == null:
 		return
 	_telegraph_ring.visible = attack_phase != EnemyAttackPattern.Phase.READY
@@ -300,6 +340,39 @@ func _update_telegraph_visual() -> void:
 		EnemyAttackPattern.Phase.READY:
 			_telegraph_ring.modulate.a = 0.0
 			_telegraph_ring.scale = Vector2.ONE
+			_sprite.modulate = _rest_color()
+
+func _update_telegraph_beam() -> void:
+	if _telegraph_beam == null or _attack_pattern == null:
+		return
+	_telegraph_beam.visible = attack_phase != EnemyAttackPattern.Phase.READY
+	if target == null:
+		return
+	var aim := target.position - position
+	if aim.length_squared() < 0.001:
+		aim = Vector2.RIGHT
+	else:
+		aim = aim.normalized()
+	var beam_length := 10.0 + _attack_pattern.progress() * 22.0
+	_telegraph_beam.points = PackedVector2Array([Vector2.ZERO, aim * beam_length])
+	match attack_phase:
+		EnemyAttackPattern.Phase.WINDUP:
+			_telegraph_beam.default_color = Color("#5ec8ff")
+			_telegraph_beam.modulate.a = 0.75 + _attack_pattern.progress() * 0.2
+			_telegraph_beam.width = 2.5
+			_sprite.modulate = Color("#9fe4ff")
+		EnemyAttackPattern.Phase.ATTACK:
+			_telegraph_beam.default_color = Color("#f0f7ff")
+			_telegraph_beam.modulate.a = 1.0
+			_telegraph_beam.width = 4.0
+			_sprite.modulate = Color("#ffffff")
+		EnemyAttackPattern.Phase.RECOVERY:
+			_telegraph_beam.default_color = Color("#4f8fb8")
+			_telegraph_beam.modulate.a = 0.3
+			_telegraph_beam.width = 2.0
+			_sprite.modulate = Color("#b8dbe8")
+		EnemyAttackPattern.Phase.READY:
+			_telegraph_beam.modulate.a = 0.0
 			_sprite.modulate = _rest_color()
 
 func _build_hp_bar() -> void:

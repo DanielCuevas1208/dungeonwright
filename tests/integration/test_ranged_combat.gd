@@ -42,6 +42,9 @@ func test_archer_fires_a_bolt_when_it_sees_the_hero() -> void:
 		shots.append(p_direction)
 	)
 	monster._physics_process(0.016)
+	assert_eq(shots.size(), 0)
+	assert_eq(monster.attack_phase, EnemyAttackPattern.Phase.WINDUP)
+	monster._physics_process(EnemyAttackPattern.RANGED_WINDUP_DURATION)
 	assert_eq(shots.size(), 1)
 	assert_eq(shots[0], Vector2i.RIGHT)
 

@@ -2,6 +2,13 @@
 
 This roadmap tracks shipped work and the next release slice.
 
+## 0.20.0 - Ranged enemy telegraphs
+
+- Added a fixed Bone Archer bolt cycle with windup, release, and recovery phases.
+- Added a cyan aim beam that grows toward the hero before the bolt fires.
+- Added line-of-sight cancellation at the release boundary.
+- Added deterministic timing tests and a capture-ready showcase card.
+
 ## 0.19.0 - Challenge run records
 
 - Saved challenge codes appear in persistent run history entries.
@@ -198,7 +205,7 @@ Evidence: `tests/unit/test_run_history.gd` and `tests/integration/test_menu_hist
 
 ### telegraph-variety
 
-Status: planned.
+Status: complete.
 
 User-visible outcome: Players can read a second enemy attack pattern before damage arrives.
 
@@ -209,6 +216,40 @@ Acceptance criteria:
 - The second pattern has a fixed windup, damage window, and recovery.
 - Visual feedback identifies the attack source and impact timing.
 - Headless tests cover timing and cancellation when the target leaves the danger area.
+
+Verification: `godot --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests -ginclude_subdirs -gexit`
+
+Evidence: `tests/unit/test_enemy_attack_pattern.gd`, `tests/integration/test_enemy_telegraph.gd`, `tests/integration/test_ranged_combat.gd`, and `tests/unit/test_showcase.gd` pass in the full GUT suite.
+
+### warden-telegraph
+
+Status: planned.
+
+User-visible outcome: Players can read the Warden bolt volley before bolts spawn.
+
+Bounded deliverable: Add a boss volley telegraph that reuses `EnemyAttackPattern` and shows a fan of aim beams.
+
+Acceptance criteria:
+
+- The volley uses fixed windup and release timing.
+- Visual feedback shows each bolt direction before spawn.
+- Headless tests cover timing and cancellation when line of sight breaks during windup.
+
+Verification: `godot --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests -ginclude_subdirs -gexit`
+
+### challenge-history-export
+
+Status: planned.
+
+User-visible outcome: Players can copy a challenge code from a saved history entry.
+
+Bounded deliverable: Add a copy action on main-menu history rows that contain a challenge code.
+
+Acceptance criteria:
+
+- Rows with a code show a copy control.
+- The clipboard receives the canonical code string.
+- Opening history or copying never starts or changes a run.
 
 Verification: `godot --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests -ginclude_subdirs -gexit`
 
